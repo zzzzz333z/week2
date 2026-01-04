@@ -1,0 +1,748 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Week 2 | Future Wallet Builder</title>
+  <style>
+    :root{
+      --bg: #0b1020;
+      --panel: rgba(255,255,255,0.08);
+      --panel2: rgba(255,255,255,0.12);
+      --border: rgba(255,255,255,0.14);
+      --text: #e5e7eb;
+      --muted: rgba(229,231,235,0.72);
+      --accent: #a78bfa;
+      --accent2: #38bdf8;
+      --ok: #34d399;
+      --warn: #fb7185;
+      --shadow: rgba(0,0,0,0.26);
+      --radius: 18px;
+    }
+
+    *{ box-sizing: border-box; }
+    body{
+      margin: 0;
+      min-height: 100svh;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(1200px 900px at 18% 18%, rgba(167,139,250,0.18), transparent 60%),
+        radial-gradient(1200px 900px at 82% 82%, rgba(56,189,248,0.14), transparent 60%),
+        var(--bg);
+      display: grid;
+      place-items: center;
+      padding: 16px;
+    }
+
+    .app{
+      width: min(1120px, 100%);
+      display: grid;
+      gap: 14px;
+    }
+
+    .header{
+      padding: 16px 16px 14px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: 0 18px 44px var(--shadow);
+      backdrop-filter: blur(10px);
+      display: grid;
+      gap: 8px;
+    }
+
+    h1{
+      margin: 0;
+      font-size: clamp(18px, 2.8vw, 24px);
+      font-weight: 860;
+      letter-spacing: 0.2px;
+      line-height: 1.2;
+    }
+
+    .sub{
+      margin: 0;
+      color: var(--muted);
+      font-size: 13.5px;
+      line-height: 1.55;
+    }
+
+    .grid{
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 14px;
+    }
+    @media (max-width: 980px){
+      .grid{ grid-template-columns: 1fr; }
+    }
+
+    .card{
+      padding: 14px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: 0 18px 44px var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+
+    .titleRow{
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    h2{
+      margin: 0;
+      font-size: 16px;
+      font-weight: 860;
+    }
+
+    .hint{
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .modules{
+      display: grid;
+      gap: 10px;
+    }
+
+    .module{
+      padding: 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.06);
+      cursor: grab;
+      user-select: none;
+      transition: transform 120ms ease, background 120ms ease, border-color 120ms ease;
+    }
+    .module:hover{
+      transform: translateY(-1px);
+      background: rgba(255,255,255,0.08);
+      border-color: rgba(255,255,255,0.22);
+    }
+    .module:active{ cursor: grabbing; }
+
+    .moduleTop{
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: baseline;
+      margin-bottom: 6px;
+    }
+
+    .moduleName{
+      font-weight: 860;
+      letter-spacing: 0.2px;
+    }
+
+    .tag{
+      font-size: 12px;
+      color: var(--muted);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 999px;
+      padding: 6px 10px;
+      background: rgba(0,0,0,0.10);
+      white-space: nowrap;
+    }
+
+    .moduleDesc{
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.55;
+      margin: 0 0 8px;
+    }
+
+    .impactRow{
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .pill{
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.06);
+      color: var(--muted);
+    }
+    .pill strong{ color: var(--text); font-weight: 800; }
+
+    .dropZone{
+      border-radius: 18px;
+      border: 1px dashed rgba(255,255,255,0.22);
+      background: rgba(0,0,0,0.14);
+      padding: 12px;
+      min-height: 240px;
+      display: grid;
+      gap: 10px;
+      align-content: start;
+    }
+    .dropZone.active{
+      border-color: rgba(56,189,248,0.48);
+      background: rgba(56,189,248,0.08);
+    }
+
+    .walletItem{
+      padding: 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.06);
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .walletItem .left{
+      display: grid;
+      gap: 4px;
+    }
+    .walletItem .name{
+      font-weight: 860;
+    }
+    .walletItem .mini{
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .btn{
+      border: 1px solid rgba(255,255,255,0.16);
+      background: rgba(255,255,255,0.08);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 9px 10px;
+      font-weight: 780;
+      cursor: pointer;
+      transition: transform 120ms ease, background 120ms ease, border-color 120ms ease;
+      white-space: nowrap;
+    }
+    .btn:hover{
+      transform: translateY(-1px);
+      background: rgba(255,255,255,0.10);
+      border-color: rgba(255,255,255,0.26);
+    }
+
+    .meterGrid{
+      display: grid;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .meter{
+      padding: 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.06);
+    }
+
+    .meterTop{
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .meterName{
+      font-weight: 860;
+      font-size: 13.5px;
+    }
+    .meterVal{
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .bar{
+      height: 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(0,0,0,0.12);
+      overflow: hidden;
+    }
+
+    .fill{
+      height: 100%;
+      width: 50%;
+      background: linear-gradient(90deg, rgba(167,139,250,0.65), rgba(56,189,248,0.65));
+    }
+
+    .legend{
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .legend .pill{
+      background: rgba(0,0,0,0.10);
+    }
+
+    .declaration{
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(0,0,0,0.14);
+      line-height: 1.7;
+      font-size: 14px;
+    }
+    .declaration strong{ font-weight: 900; }
+
+    .btnRow{
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .toast{
+      position: fixed;
+      left: 50%;
+      bottom: 16px;
+      transform: translateX(-50%);
+      padding: 10px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.16);
+      background: rgba(0,0,0,0.40);
+      color: var(--text);
+      font-size: 12.5px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 180ms ease, transform 180ms ease;
+      backdrop-filter: blur(10px);
+    }
+    .toast.show{
+      opacity: 1;
+      transform: translateX(-50%) translateY(-4px);
+    }
+  </style>
+</head>
+
+<body>
+  <main class="app" aria-label="Week 2 Future Wallet Builder">
+    <section class="header">
+      <h1>Week 2｜未來錢包：全球平等貨幣「錢包設計器」</h1>
+      <p class="sub">
+        把功能模組拖進你的錢包，看看你把「金融權力」放在哪裡：可及性、透明、自主與隱私，會隨你的選擇改變。
+      </p>
+    </section>
+
+    <section class="grid">
+      <section class="card" aria-label="module library">
+        <div class="titleRow">
+          <h2>功能模組（拖曳加入）</h2>
+          <span class="tag" id="countTag">已加入 0 個</span>
+        </div>
+        <p class="hint">提示：同一個模組只能加入一次。你加入的模組越多，錢包越完整，但也可能產生價值取捨（例如透明 vs 隱私）。</p>
+
+        <div class="modules" id="modules"></div>
+      </section>
+
+      <section class="card" aria-label="wallet">
+        <div class="titleRow">
+          <h2>我的未來錢包</h2>
+          <span class="tag">把模組拖到下方區域</span>
+        </div>
+
+        <div class="dropZone" id="dropZone" aria-label="drop zone">
+          <p class="hint" id="emptyHint" style="margin:0;">把模組拖進來：你會看到四個指標即時變化，最後生成你的錢包宣言。</p>
+        </div>
+
+        <div class="meterGrid" aria-label="value meters">
+          <div class="meter">
+            <div class="meterTop"><div class="meterName">Access（可及性）</div><div class="meterVal" id="vAccess">50</div></div>
+            <div class="bar"><div class="fill" id="bAccess"></div></div>
+          </div>
+          <div class="meter">
+            <div class="meterTop"><div class="meterName">Transparency（透明）</div><div class="meterVal" id="vTrans">50</div></div>
+            <div class="bar"><div class="fill" id="bTrans"></div></div>
+          </div>
+          <div class="meter">
+            <div class="meterTop"><div class="meterName">Autonomy（自主）</div><div class="meterVal" id="vAuto">50</div></div>
+            <div class="bar"><div class="fill" id="bAuto"></div></div>
+          </div>
+          <div class="meter">
+            <div class="meterTop"><div class="meterName">Privacy（隱私）</div><div class="meterVal" id="vPriv">50</div></div>
+            <div class="bar"><div class="fill" id="bPriv"></div></div>
+          </div>
+        </div>
+
+        <div class="legend" id="legend"></div>
+
+        <div class="declaration" id="declaration">
+          <strong>你的錢包宣言</strong>會在你加入模組後生成。
+        </div>
+
+        <div class="btnRow">
+          <button class="btn" id="btnReset" type="button">清空錢包</button>
+          <button class="btn" id="btnCopy" type="button">複製宣言</button>
+          <button class="btn" id="btnRandom" type="button">隨機組一個</button>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const modulesEl = document.getElementById("modules");
+    const dropZone = document.getElementById("dropZone");
+    const emptyHint = document.getElementById("emptyHint");
+    const countTag = document.getElementById("countTag");
+    const legend = document.getElementById("legend");
+    const declarationEl = document.getElementById("declaration");
+    const toast = document.getElementById("toast");
+
+    const vAccess = document.getElementById("vAccess");
+    const vTrans = document.getElementById("vTrans");
+    const vAuto = document.getElementById("vAuto");
+    const vPriv = document.getElementById("vPriv");
+
+    const bAccess = document.getElementById("bAccess");
+    const bTrans = document.getElementById("bTrans");
+    const bAuto = document.getElementById("bAuto");
+    const bPriv = document.getElementById("bPriv");
+
+    const btnReset = document.getElementById("btnReset");
+    const btnCopy = document.getElementById("btnCopy");
+    const btnRandom = document.getElementById("btnRandom");
+
+    function clamp(n, min, max){ return Math.max(min, Math.min(max, n)); }
+
+    function showToast(text){
+      toast.textContent = text;
+      toast.classList.add("show");
+      window.clearTimeout(showToast._t);
+      showToast._t = window.setTimeout(() => toast.classList.remove("show"), 1500);
+    }
+
+    const library = [
+      {
+        id: "identity",
+        name: "身份驗證 Identity",
+        tag: "Access",
+        desc: "用更公平的方式證明你是你，降低「沒有身分就不能用金融」的門檻。",
+        impact: { access: +14, trans: +2, auto: +4, priv: -4 },
+        note: "讓金融接入不被國界與身份卡住。"
+      },
+      {
+        id: "crossborder",
+        name: "跨境支付 Cross-border",
+        tag: "Access",
+        desc: "不因地區受限，讓資金流通更像網路：全球可用。",
+        impact: { access: +16, trans: +1, auto: +3, priv: -2 },
+        note: "把『地理限制』從系統裡拿掉。"
+      },
+      {
+        id: "transparent-ledger",
+        name: "透明帳本 Transparent Ledger",
+        tag: "Transparency",
+        desc: "交易可稽核、可追溯（不等於公開身分），降低黑箱與壟斷。",
+        impact: { access: +2, trans: +18, auto: +2, priv: -10 },
+        note: "透明提升信任，但可能拉扯隱私。"
+      },
+      {
+        id: "community-governance",
+        name: "社群治理 Community Governance",
+        tag: "Autonomy",
+        desc: "規則由社群共同制定：誰能參與？如何修改？不再由單一中心決定。",
+        impact: { access: +3, trans: +8, auto: +16, priv: -4 },
+        note: "把規則制定權從中心轉回社群。"
+      },
+      {
+        id: "self-custody",
+        name: "自主管理 Self-custody",
+        tag: "Autonomy",
+        desc: "資產由使用者自己掌握，不依賴平台『允許你用』。",
+        impact: { access: +1, trans: +0, auto: +18, priv: +3 },
+        note: "權力回到使用者，但責任也回到使用者。"
+      },
+      {
+        id: "privacy-shield",
+        name: "隱私保護 Privacy Shield",
+        tag: "Privacy",
+        desc: "把能被追蹤的資訊最小化，減少被監控、被標籤與被排除的風險。",
+        impact: { access: +2, trans: -8, auto: +4, priv: +18 },
+        note: "隱私提升自由，但透明可能下降。"
+      },
+      {
+        id: "recovery",
+        name: "緊急復原 Recovery",
+        tag: "Access",
+        desc: "遺失裝置也能取回資產：多方驗證、可信任聯絡人或復原機制。",
+        impact: { access: +10, trans: +2, auto: +2, priv: -3 },
+        note: "可用性與安全感，讓更多人敢用。"
+      },
+      {
+        id: "anti-monopoly",
+        name: "反壟斷規則 Anti-monopoly Rules",
+        tag: "Transparency",
+        desc: "限制單點權力：公開關鍵參數、降低寡頭控制系統的可能。",
+        impact: { access: +4, trans: +14, auto: +6, priv: -6 },
+        note: "把『過度集中』變成系統不允許的狀態。"
+      }
+    ];
+
+    const wallet = new Map();
+
+    const base = { access: 50, trans: 50, auto: 50, priv: 50 };
+    let metrics = { ...base };
+
+    function impactText(imp){
+      const entries = [
+        ["Access", imp.access],
+        ["Transparency", imp.trans],
+        ["Autonomy", imp.auto],
+        ["Privacy", imp.priv]
+      ];
+      return entries.map(([k, v]) => {
+        const sign = v >= 0 ? "+" : "";
+        return `${k} ${sign}${v}`;
+      }).join(" / ");
+    }
+
+    function renderLibrary(){
+      modulesEl.innerHTML = "";
+      for (const m of library){
+        const el = document.createElement("div");
+        el.className = "module";
+        el.draggable = true;
+        el.dataset.id = m.id;
+
+        el.innerHTML = `
+          <div class="moduleTop">
+            <div class="moduleName">${m.name}</div>
+            <div class="tag">${m.tag}</div>
+          </div>
+          <p class="moduleDesc">${m.desc}</p>
+          <div class="impactRow">
+            <div class="pill"><strong>影響</strong>：${impactText(m.impact)}</div>
+          </div>
+        `;
+
+        el.addEventListener("dragstart", (e) => {
+          if (wallet.has(m.id)){
+            e.preventDefault();
+            showToast("此模組已在錢包中");
+            return;
+          }
+          e.dataTransfer.setData("text/plain", m.id);
+          e.dataTransfer.effectAllowed = "copy";
+        });
+
+        el.addEventListener("click", () => {
+          addModule(m.id);
+        });
+
+        modulesEl.appendChild(el);
+      }
+    }
+
+    function recalcMetrics(){
+      metrics = { ...base };
+      for (const id of wallet.keys()){
+        const m = library.find(x => x.id === id);
+        metrics.access += m.impact.access;
+        metrics.trans += m.impact.trans;
+        metrics.auto += m.impact.auto;
+        metrics.priv += m.impact.priv;
+      }
+      metrics.access = clamp(metrics.access, 0, 100);
+      metrics.trans  = clamp(metrics.trans,  0, 100);
+      metrics.auto   = clamp(metrics.auto,   0, 100);
+      metrics.priv   = clamp(metrics.priv,   0, 100);
+    }
+
+    function setBars(){
+      vAccess.textContent = metrics.access;
+      vTrans.textContent = metrics.trans;
+      vAuto.textContent = metrics.auto;
+      vPriv.textContent = metrics.priv;
+
+      bAccess.style.width = metrics.access + "%";
+      bTrans.style.width  = metrics.trans + "%";
+      bAuto.style.width   = metrics.auto + "%";
+      bPriv.style.width   = metrics.priv + "%";
+    }
+
+    function renderWallet(){
+      dropZone.querySelectorAll(".walletItem").forEach(n => n.remove());
+
+      const count = wallet.size;
+      countTag.textContent = `已加入 ${count} 個`;
+
+      if (count === 0){
+        emptyHint.style.display = "block";
+      } else {
+        emptyHint.style.display = "none";
+      }
+
+      for (const id of wallet.keys()){
+        const m = library.find(x => x.id === id);
+        const item = document.createElement("div");
+        item.className = "walletItem";
+        item.innerHTML = `
+          <div class="left">
+            <div class="name">${m.name}</div>
+            <div class="mini">${m.note}</div>
+          </div>
+          <button class="btn" type="button" data-remove="${m.id}">移除</button>
+        `;
+        item.querySelector("button").addEventListener("click", () => removeModule(m.id));
+        dropZone.appendChild(item);
+      }
+    }
+
+    function topTraits(){
+      const pairs = [
+        ["可及性", metrics.access],
+        ["透明", metrics.trans],
+        ["自主", metrics.auto],
+        ["隱私", metrics.priv]
+      ].sort((a,b) => b[1] - a[1]);
+
+      return {
+        top1: pairs[0],
+        top2: pairs[1],
+        low1: pairs[3]
+      };
+    }
+
+    function generateDeclaration(){
+      if (wallet.size === 0){
+        declarationEl.innerHTML = "<strong>你的錢包宣言</strong>會在你加入模組後生成。";
+        legend.innerHTML = "";
+        return;
+      }
+
+      const { top1, top2, low1 } = topTraits();
+      const hasTransparency = metrics.trans >= 70;
+      const hasPrivacy = metrics.priv >= 70;
+
+      const tension = (hasTransparency && hasPrivacy)
+        ? "我想同時擁有透明與隱私，因此我更重視「可稽核但不暴露身分」的設計。"
+        : (metrics.trans - metrics.priv >= 18)
+          ? "我選擇用更多透明換取更高的信任與可稽核性。"
+          : (metrics.priv - metrics.trans >= 18)
+            ? "我選擇用更強的隱私保護，避免被監控與被排除。"
+            : "我在透明與隱私之間保持平衡，讓系統既可信也不壓迫。";
+
+      const ids = Array.from(wallet.keys());
+      const picks = ids.slice(0, 3).map(id => library.find(x => x.id === id).name.split(" ")[0]).join("、");
+
+      const line1 = `我想要一個以「${top1[0]}」與「${top2[0]}」為核心的未來錢包。`;
+      const line2 = tension;
+      const line3 = `我接受我的取捨：目前「${low1[0]}」相對較低，因此我需要在真實情境中思考如何補足。`;
+      const line4 = `我選擇的模組：${picks}……因為我相信金融權力應該回到使用者與社群，而不是集中在單一中心。`;
+
+      declarationEl.innerHTML = `
+        <strong>我的錢包宣言</strong><br>
+        ${line1}<br>
+        ${line2}<br>
+        ${line3}<br>
+        ${line4}
+      `;
+
+      legend.innerHTML = `
+        <div class="pill"><strong>提示</strong>：點左邊模組也能加入（手機更方便）。</div>
+        <div class="pill"><strong>讀者任務</strong>：你願意用多少透明換多少隱私？</div>
+      `;
+    }
+
+    function addModule(id){
+      if (wallet.has(id)){
+        showToast("此模組已在錢包中");
+        return;
+      }
+      const m = library.find(x => x.id === id);
+      wallet.set(id, m);
+      recalcMetrics();
+      setBars();
+      renderWallet();
+      generateDeclaration();
+      showToast("已加入：" + m.name);
+    }
+
+    function removeModule(id){
+      if (!wallet.has(id)) return;
+      wallet.delete(id);
+      recalcMetrics();
+      setBars();
+      renderWallet();
+      generateDeclaration();
+      showToast("已移除模組");
+    }
+
+    function reset(){
+      wallet.clear();
+      recalcMetrics();
+      setBars();
+      renderWallet();
+      generateDeclaration();
+      showToast("已清空錢包");
+    }
+
+    function randomBuild(){
+      reset();
+      const copy = [...library];
+      // pick 3~5 random modules
+      const count = 3 + Math.floor(Math.random() * 3);
+      for (let i = 0; i < count; i++){
+        const idx = Math.floor(Math.random() * copy.length);
+        const m = copy.splice(idx, 1)[0];
+        addModule(m.id);
+      }
+      showToast("已隨機組裝");
+    }
+
+    // Drag & drop
+    dropZone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropZone.classList.add("active");
+      e.dataTransfer.dropEffect = "copy";
+    });
+    dropZone.addEventListener("dragleave", () => dropZone.classList.remove("active"));
+    dropZone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropZone.classList.remove("active");
+      const id = e.dataTransfer.getData("text/plain");
+      if (!id) return;
+      addModule(id);
+    });
+
+    btnReset.addEventListener("click", reset);
+
+    btnCopy.addEventListener("click", async () => {
+      const text = declarationEl.innerText.trim();
+      if (!text || wallet.size === 0){
+        showToast("先加入模組才會生成宣言");
+        return;
+      }
+      try{
+        await navigator.clipboard.writeText(text);
+        showToast("已複製宣言：可貼回 Chapter 2");
+      }catch(e){
+        showToast("複製失敗：瀏覽器可能不允許剪貼簿");
+      }
+    });
+
+    btnRandom.addEventListener("click", randomBuild);
+
+    // init
+    renderLibrary();
+    recalcMetrics();
+    setBars();
+    renderWallet();
+    generateDeclaration();
+  </script>
+</body>
+</html>
